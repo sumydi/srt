@@ -40,6 +40,7 @@ namespace srt
 
 		void				Run( );
 		WindowHandle		GetWindowHandle( ) const { return m_hWnd; }
+		WindowHandle		GetDrawingWindow( ) const { return m_drawingWnd; }
 
 		const KeyState &	GetKeyState( KeyCode key ) const;
 
@@ -73,6 +74,7 @@ namespace srt
 
 		AppHandle		m_hApp;
 		WindowHandle	m_hWnd;
+		WindowHandle	m_drawingWnd;	// On some system, we have to create a child window for m_hWnd to be able to draw something
 		
 		uint8_t			m_keyPressed[ (size_t)KeyCode::kCount ];
 		KeyState		m_keyState[ (size_t)KeyCode::kCount ];

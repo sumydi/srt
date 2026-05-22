@@ -90,7 +90,7 @@ namespace srt
 		m_backBuffer = new Image( context.width, context.height, PixelFormat::kBGRA8_UInt );
 		m_result = new Image( context.width, context.height, PixelFormat::kRGB_Float );
 
-		m_outputDev = new WMOutputDevice( this->GetWindowHandle(), context.width, context.height );
+		m_outputDev = new WMOutputDevice( this->GetDrawingWindow(), context.width, context.height );
 	}	
 
 	// ------------------------------------------------------------------------

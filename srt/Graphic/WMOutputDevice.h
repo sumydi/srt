@@ -18,7 +18,7 @@ namespace srt
 	class WMOutputDevice final : public OutputDevice
 	{
 	public:
-		WMOutputDevice( WindowHandle hWnd, uint32_t width = 0, uint32_t height = 0 );
+		WMOutputDevice( WindowHandle drawingWnd, uint32_t width = 0, uint32_t height = 0 );
 		~WMOutputDevice( ) final;
 
 		int		GetFontHeight( ) const final;
@@ -32,7 +32,7 @@ namespace srt
 		
 		uint32_t		m_width;
 		uint32_t		m_height;
-		WindowHandle	m_hWnd;
+		WindowHandle	m_drawingWnd;
 
 #if defined( SRT_PLATFORM_WINDOWS )
 		HDC				m_hDC;
@@ -46,7 +46,6 @@ namespace srt
 #if defined( SRT_PLATFORM_LINUX )
 		static void OnAreaDraw( GtkDrawingArea * area, cairo_t * cr, int width, int height, gpointer userData );
 		
-		GtkWidget *			m_drawingArea { nullptr };
 		cairo_surface_t *	m_surface { nullptr };
 		cairo_t *			m_cr { nullptr };
 		GdkPixbuf *			m_pixBuffer { nullptr };

@@ -104,14 +104,19 @@ namespace srt
 	{
 		m_hApp = nullptr;
 		gtk_init();
-		
+
+		// Main window
 		m_hWnd = gtk_window_new();
 		gtk_window_set_title( GTK_WINDOW( m_hWnd ), "SRT" );
 		gtk_window_set_default_size( GTK_WINDOW( m_hWnd ), context.width, context.height + 40 );
 		
 		g_signal_connect( m_hWnd, "destroy", G_CALLBACK( OnDestroy ), nullptr );
 		
-		// Keyboard
+		// The drawing area will allow us know where and when we have to display something
+		m_drawingWnd = gtk_drawing_area_new( );
+		gtk_window_set_child( GTK_WINDOW( m_hWnd ), m_drawingWnd );
+		
+		// Keyboard events
 		{
 			GtkEventController * ctl = gtk_event_controller_key_new();
 			gtk_widget_add_controller( m_hWnd, ctl );
@@ -119,27 +124,27 @@ namespace srt
 			g_signal_connect( ctl, "key-released", G_CALLBACK( GTKOnKeyReleased ), this );
 		}
 		
-		// Mouse
+		// Mouse events. Attach them to the drawing window to have the right mouse coordinates
 		{
 			GtkEventController * ctl = gtk_event_controller_motion_new();
-			gtk_widget_add_controller( m_hWnd, ctl );
+			gtk_widget_add_controller( m_drawingWnd, ctl );
 			g_signal_connect( ctl, "motion", G_CALLBACK( GTKOnMouseMove ), this );
 		}
 		
 		{
-			GtkGesture * gesture = NewMouseClickGesture( m_hWnd, GDK_BUTTON_PRIMARY );
+			GtkGesture * gesture = NewMouseClickGesture( m_drawingWnd, GDK_BUTTON_PRIMARY );
 			g_signal_connect( gesture, "pressed", G_CALLBACK( GTKOnLMouseButtonDown ), this );
 			g_signal_connect( gesture, "released", G_CALLBACK( GTKOnLMouseButtonUp ), this );
 		}
 
 		{
-			GtkGesture * gesture = NewMouseClickGesture( m_hWnd, GDK_BUTTON_SECONDARY );
+			GtkGesture * gesture = NewMouseClickGesture( m_drawingWnd, GDK_BUTTON_SECONDARY );
 			g_signal_connect( gesture, "pressed", G_CALLBACK( GTKOnRMouseButtonDown ), this );
 			g_signal_connect( gesture, "released", G_CALLBACK( GTKOnRMouseButtonUp ), this );
 		}
 		
 		{
-			GtkGesture * gesture = NewMouseClickGesture( m_hWnd, GDK_BUTTON_MIDDLE );
+			GtkGesture * gesture = NewMouseClickGesture( m_drawingWnd, GDK_BUTTON_MIDDLE );
 			g_signal_connect( gesture, "pressed", G_CALLBACK( GTKOnMMouseButtonDown ), this );
 			g_signal_connect( gesture, "released", G_CALLBACK( GTKOnMMouseButtonUp ), this );
 		}
@@ -171,12 +176,6 @@ namespace srt
 		Application * app = reinterpret_cast< Application * >( userData );
 		const KeyCode appKeyCode = ConvertToKeyCode( keyVal );
 		app->OnKeyDown( appKeyCode );
-		
-		if( keyVal==GDK_BUTTON_PRIMARY )
-		{
-			
-			printf( "L Mouse Button\n" );
-		}
 		
 		return true;
 	}

@@ -12,9 +12,9 @@ namespace srt
 
 	// ------------------------------------------------------------------------
 	// ------------------------------------------------------------------------
-	WMOutputDevice::WMOutputDevice( WindowHandle hWnd, uint32_t width, uint32_t height )
+	WMOutputDevice::WMOutputDevice( WindowHandle drawingWnd, uint32_t width, uint32_t height )
 	: OutputDevice( )
-	, m_hWnd{ hWnd }
+	, m_drawingWnd{ drawingWnd }
 #if defined( SRT_PLATFORM_WINDOWS )
 	, m_hDC{ nullptr }
 	, m_hBitmap{ nullptr }
@@ -24,13 +24,13 @@ namespace srt
 	{
 #if defined( SRT_PLATFORM_WINDOWS )
 		// Create DIB
-		HDC hDC = GetDC( hWnd );
+		HDC hDC = GetDC( drawingWnd );
 		m_hDC = CreateCompatibleDC( hDC );
 		assert( m_hDC!=nullptr );
-		ReleaseDC( hWnd, hDC );
+		ReleaseDC( drawingWnd, hDC );
 
 		RECT rect;
-		GetClientRect( hWnd, &rect );
+		GetClientRect( drawingWnd, &rect );
 
 		m_width		= ( rect.right - rect.left );
 		m_height	= ( rect.bottom - rect.top );
@@ -64,11 +64,8 @@ namespace srt
 #if defined( SRT_PLATFORM_LINUX )
 		m_width = width;
 		m_height = height;
-
-		// The drawing area will allow us know where and when we have to display something
-		m_drawingArea = gtk_drawing_area_new( );
-		gtk_drawing_area_set_draw_func( GTK_DRAWING_AREA( m_drawingArea ), OnAreaDraw, this, nullptr );
-		gtk_window_set_child( GTK_WINDOW( m_hWnd ), m_drawingArea );
+		
+		gtk_drawing_area_set_draw_func( GTK_DRAWING_AREA( m_drawingWnd ), OnAreaDraw, this, nullptr );		
 
 		// The cairo surface & render context will allow us to render into a temporary buffer
 		// that will be copied into the drawing area surface when needed
@@ -131,18 +128,18 @@ namespace srt
 	void WMOutputDevice::Present( )
 	{
 #if defined( SRT_PLATFORM_WINDOWS )
-		HDC wndDC = GetDC( m_hWnd );
+		HDC wndDC = GetDC( m_drawingWnd );
 
 		SIZE size;
 		GetBitmapDimensionEx( m_hBitmap, &size );
 
 		BitBlt( wndDC, 0, 0, m_width, m_height, m_hDC, 0, 0, SRCCOPY );
 
-		ReleaseDC( m_hWnd, wndDC );
+		ReleaseDC( m_drawingWnd, wndDC );
 #endif
 
 #if defined( SRT_PLATFORM_LINUX )
-		gtk_widget_queue_draw( m_drawingArea );
+		gtk_widget_queue_draw( m_drawingWnd );
 #endif
 	}
 
