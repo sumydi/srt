@@ -5,6 +5,8 @@ srt.vcxproj.user
 .ctagsd/
 Debug/
 Release/
+.cache/
 Makefile
 srt.mk
 srt.txt
+compile_commands.json
