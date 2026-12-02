@@ -222,7 +222,7 @@ namespace srt
 		m_hWnd = CreateWindow( L"SRTWindowClass", L"SRT", wndStyle, wndX, wndY, wndWidth, wndHeight, NULL, NULL, GetModuleHandle( NULL ), NULL );
 		SetWindowLongPtr( m_hWnd, GWLP_USERDATA, (LONG_PTR)this );
 		
-		m_drawingWindow = m_hWnd;
+		m_drawingWnd = m_hWnd;
 
 		POINT mousePos;
 		GetCursorPos( &mousePos );
